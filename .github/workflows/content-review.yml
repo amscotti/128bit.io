@@ -35,17 +35,17 @@ jobs:
           fi
 
       - name: Setup Node.js
-        if: steps.changes.outputs.review == 'true'
+        if: steps.changes.outputs.review == 'true' && github.actor != 'dependabot[bot]'
         uses: actions/setup-node@v7
         with:
           node-version: '24'
 
       - name: Install OpenCode
-        if: steps.changes.outputs.review == 'true'
+        if: steps.changes.outputs.review == 'true' && github.actor != 'dependabot[bot]'
         run: npm install -g @opencode/cli@2.4.2
 
       - name: Review Content
-        if: steps.changes.outputs.review == 'true'
+        if: steps.changes.outputs.review == 'true' && github.actor != 'dependabot[bot]'
         working-directory: ${{ runner.temp }}
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -64,7 +64,7 @@ jobs:
             If there are no findings, say so." < review.diff > review.md
 
       - name: Post review
-        if: steps.changes.outputs.review == 'true'
+        if: steps.changes.outputs.review == 'true' && github.actor != 'dependabot[bot]'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}

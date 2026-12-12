@@ -36,20 +36,21 @@ def _extract_markdown_body(source_path: Path, base_url: str) -> str:
     )
 
 
-def _article_md_dest(output_path: Path, article_url: str) -> Path:
+def _markdown_rel(article_url: str) -> str:
     clean = article_url.lstrip('/')
+    if clean.endswith('index.html'):
+        return f'{clean[:-len("index.html")]}index.md'
     if clean.endswith('.html'):
-        return output_path / Path(clean).parent / 'index.md'
-    return output_path / clean / 'index.md'
+        return f'{clean[:-5]}.md'
+    return f'{clean.rstrip("/")}/index.md'
+
+
+def _article_md_dest(output_path: Path, article_url: str) -> Path:
+    return output_path / _markdown_rel(article_url)
 
 
 def _article_md_url(base_url: str, article_url: str) -> str:
-    clean = article_url.lstrip('/')
-    if clean.endswith('.html'):
-        parent = str(Path(clean).parent).strip('.')
-        rel = f'{parent}/index.md' if parent else 'index.md'
-    else:
-        rel = f"{clean.rstrip('/')}/index.md"
+    rel = _markdown_rel(article_url)
     return f'{base_url}/{rel}' if base_url else f'/{rel}'
 
 
@@ -64,7 +65,7 @@ def emit_outputs(pelican_obj) -> None:
     sitename = settings.get('SITENAME', '128bit.io')
     author = settings.get('AUTHOR', 'Anthony Scotti')
     bio = settings.get('BIO', '')
-    siteurl = settings.get('SITEURL', '').rstrip('/')
+    siteurl = (settings.get('PUBLIC_URL') or settings.get('SITEURL') or '').rstrip('/')
     base_url = siteurl or 'https://128bit.io'
 
     sorted_articles = sorted(

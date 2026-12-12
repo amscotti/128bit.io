@@ -20,19 +20,25 @@
     Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
-  for = "/theme/css/*"
+  for = "/theme/css/main.*.css"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
-  for = "/theme/js/*"
+  for = "/theme/js/terminal.*.js"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/**/*.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=UTF-8"
 
 [[headers]]
   for = "/images/*"
   [headers.values]
     Cache-Control = "public, max-age=2592000"
+    Cross-Origin-Resource-Policy = "cross-origin"
 
 [[headers]]
   for = "/og/*"
@@ -48,3 +54,13 @@
   for = "/favicon.ico"
   [headers.values]
     Cache-Control = "public, max-age=86400"
+
+[[redirects]]
+  from = "/page/1/"
+  to = "/posts/"
+  status = 301
+
+[[redirects]]
+  from = "/page/:n/"
+  to = "/posts/page/:n/"
+  status = 301

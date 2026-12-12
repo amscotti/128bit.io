@@ -13,7 +13,7 @@
     {% if article.status == 'draft' %}
     <strong>| [draft]</strong>
     {% elif article.status == 'published' and article.url %}
-    <span class="md-raw-link">| <a href="{{ SITEURL }}/{{ article.url|replace('index.html', '') }}index.md" class="meta-link">[raw .md]</a></span>
+    <span class="md-raw-link">| <a href="{{ SITEURL }}/{% if article.url.endswith('index.html') %}{{ article.url|replace('index.html', '') }}index.md{% elif article.url.endswith('.html') %}{{ article.url[:-5] }}.md{% else %}{{ article.url }}index.md{% endif %}" class="meta-link">[raw .md]</a></span>
     {% endif %}
   </div>
   {% if article.tags %}
