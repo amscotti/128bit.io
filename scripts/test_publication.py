@@ -30,7 +30,8 @@ class PublicationTest(unittest.TestCase):
             post = content / 'posts/a-quoted-title.md'
             with post.open('a') as body:
                 body.write('\n![Example]({static}/images/example.png)\n\n')
-                body.write('{% youtube abc12345678 %}\n')
+                body.write('{% youtube abc12345678 %}\n\n')
+                body.write('```text\n{% youtube abc12345678 %}\n```\n')
             (content / 'images').mkdir()
             shutil.copy(ROOT / 'content/extra/favicon-16x16.png', content / 'images/example.png')
 
@@ -55,6 +56,9 @@ class PublicationTest(unittest.TestCase):
                 self.assertNotIn('preview-only', (output / path).read_text())
             page = output / 'posts/a-quoted-title'
             article = BeautifulSoup((page / 'index.html').read_text(), 'html.parser')
+            self.assertIsNotNone(article.select_one('.video-embed iframe'))
+            sample = article.select_one('code').get_text().strip()
+            self.assertEqual(sample, '{% youtube abc12345678 %}')
             self.assertIsNotNone(article.select_one('[data-pagefind-body]'))
             self.assertEqual(article.select_one('[property="og:title"]')['content'], title)
             self.assertIn(title, article.select_one('[name="description"]')['content'])

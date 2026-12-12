@@ -2,12 +2,13 @@
 
 import re
 
+from bs4 import BeautifulSoup
 from pelican import signals
 
-_YOUTUBE_TAG = r'\{%\s*youtube\s+([A-Za-z0-9_-]{6,32})(?:\s+\d+%?\s+\d+%?)?\s*%\}'
-_P_ONLY_RE = re.compile(rf'<p>\s*{_YOUTUBE_TAG}\s*</p>', re.IGNORECASE)
-_P_LEAD_RE = re.compile(rf'<p>\s*{_YOUTUBE_TAG}\s*(?:\r?\n|<br\s*/?>)+', re.IGNORECASE)
-_RAW_RE = re.compile(_YOUTUBE_TAG, re.IGNORECASE)
+_RAW_RE = re.compile(
+    r'\{%\s*youtube\s+([A-Za-z0-9_-]{6,32})(?:\s+\d+%?\s+\d+%?)?\s*%\}',
+    re.IGNORECASE,
+)
 
 
 def _iframe_html(video_id: str) -> str:
@@ -30,10 +31,24 @@ def replace_youtube_tags(instance) -> None:
     if not content or 'youtube' not in content.lower():
         return
 
-    updated = _P_ONLY_RE.sub(lambda m: _iframe_html(m.group(1)), content)
-    updated = _P_LEAD_RE.sub(lambda m: f'{_iframe_html(m.group(1))}\n<p>', updated)
-    updated = _RAW_RE.sub(lambda m: _iframe_html(m.group(1)), updated)
-    instance._content = updated
+    soup = BeautifulSoup(content, 'html.parser')
+    changed = False
+    for text in list(soup.find_all(string=_RAW_RE)):
+        if text.find_parent(['pre', 'code', 'script', 'style']):
+            continue
+        embed = BeautifulSoup(
+            _RAW_RE.sub(lambda match: _iframe_html(match.group(1)), str(text)),
+            'html.parser',
+        )
+        parent = text.parent
+        only_tag = parent and parent.name == 'p' and parent.get_text(strip=True) == text.strip()
+        if only_tag:
+            parent.replace_with(embed)
+        else:
+            text.replace_with(embed)
+        changed = True
+    if changed:
+        instance._content = str(soup)
 
 
 def register() -> None:
