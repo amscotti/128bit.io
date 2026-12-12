@@ -15,8 +15,12 @@
     <nav class="header-nav" aria-label="Primary">
       <a href="{{ SITEURL }}/posts/" class="nav-link">posts/</a>
       <a href="{{ SITEURL }}/tags/" class="nav-link">tags/</a>
-      <a href="{{ SITEURL }}/index.xml" class="nav-link">rss</a>
+      {% if FEED_ALL_ATOM %}
+      <a href="{{ SITEURL }}/{{ FEED_ALL_ATOM }}" class="nav-link">rss</a>
+      {% endif %}
+      {% if SEARCH_ENABLED %}
       <button type="button" class="nav-action" data-search-open aria-label="Search posts">[search]</button>
+      {% endif %}
       <button type="button" class="nav-action" data-theme-toggle aria-label="Toggle color theme" aria-pressed="false">[theme]</button>
     </nav>
   </div>

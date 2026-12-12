@@ -2,7 +2,7 @@
 
 {% block title %}{{ SITENAME }}{% endblock %}
 {% block canonical %}/{% endblock %}
-{% block og_url %}{{ SITEURL }}/{% endblock %}
+{% block og_url %}{{ PUBLIC_URL }}/{% endblock %}
 
 {% block prefetch %}
 {% if articles %}
@@ -18,13 +18,13 @@
     {
       "@type": "WebSite",
       "name": {{ SITENAME|tojson }},
-      "url": {{ (SITEURL ~ '/')|tojson }},
+      "url": {{ (PUBLIC_URL ~ '/')|tojson }},
       "description": {{ (BIO|striptags if BIO else SITENAME)|tojson }}
     },
     {
       "@type": "Person",
       "name": {{ AUTHOR|tojson }},
-      "url": {{ (SITEURL ~ '/')|tojson }}{% if SOCIAL %},
+      "url": {{ (PUBLIC_URL ~ '/')|tojson }}{% if SOCIAL %},
       "sameAs": [{% for _name, link in SOCIAL %}{{ link|tojson }}{% if not loop.last %}, {% endif %}{% endfor %}]{% endif %}
     }
   ]

@@ -4,18 +4,18 @@
   {% include "includes/head.html" %}
 
   <title>{% block title %}{{ SITENAME }}{% endblock %}</title>
-  <meta name="description" content="{% block description %}{{ BIO|striptags|truncate(160) if BIO else SITENAME }}{% endblock %}">
+  <meta name="description" content="{% block description %}{{ BIO|striptags|truncate(160)|e if BIO else SITENAME|e }}{% endblock %}">
   {% block robots %}{% endblock %}
 
   {% block meta %}
   <!-- Open Graph -->
   <meta property="og:title" content="{% block og_title %}{{ SITENAME }}{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}{{ BIO|striptags|truncate(200) if BIO else SITENAME }}{% endblock %}">
-  <meta property="og:url" content="{% block og_url %}{{ SITEURL }}/{{ output_file|replace('index.html', '') if output_file else '' }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ BIO|striptags|truncate(200)|e if BIO else SITENAME|e }}{% endblock %}">
+  <meta property="og:url" content="{% block og_url %}{{ PUBLIC_URL }}/{{ output_file|replace('index.html', '') if output_file else '' }}{% endblock %}">
   <meta property="og:site_name" content="{{ SITENAME }}">
   <meta property="og:locale" content="{{ DEFAULT_LANG }}">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-  <meta property="og:image" content="{% block og_image %}{{ SITEURL }}{{ DEFAULT_OG_IMAGE|default('/og/default.png') }}{% endblock %}">
+  <meta property="og:image" content="{% block og_image %}{{ PUBLIC_URL }}{{ DEFAULT_OG_IMAGE|default('/og/default.png') }}{% endblock %}">
 
   <!-- Twitter Cards -->
   <meta name="twitter:card" content="summary_large_image">
@@ -31,7 +31,7 @@
   <meta name="author" content="{{ AUTHOR }}">
   {% endblock %}
 
-  <link rel="canonical" href="{{ SITEURL }}{% block canonical %}/{{ output_file|replace('index.html', '') if output_file else '' }}{% endblock %}">
+  <link rel="canonical" href="{{ PUBLIC_URL }}{% block canonical %}/{{ output_file|replace('index.html', '') if output_file else '' }}{% endblock %}">
   {% block prefetch %}{% endblock %}
   {% block styles %}{% endblock %}
   {% block jsonld %}{% endblock %}
@@ -52,6 +52,7 @@
     {% include "includes/footer.html" %}
   </div>
 
+  {% if SEARCH_ENABLED %}
   <dialog id="search-dialog" class="search-dialog" aria-label="Search posts">
     <div class="search-dialog-inner">
       <div class="search-dialog-header">
@@ -74,5 +75,6 @@
       <ul id="search-results" class="search-results"></ul>
     </div>
   </dialog>
+  {% endif %}
 </body>
 </html>

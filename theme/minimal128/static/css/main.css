@@ -663,6 +663,7 @@
   .md-reading-time,
   .md-raw-link {
     color: var(--text-secondary);
+    white-space: nowrap;
   }
 
   .meta-link {
@@ -826,6 +827,7 @@
   .markdown-content p {
     max-width: var(--content-width);
     margin-block-end: 1.35rem;
+    overflow-wrap: anywhere;
     text-wrap: pretty;
   }
 

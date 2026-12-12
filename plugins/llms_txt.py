@@ -15,7 +15,7 @@ def _strip_html(value: str) -> str:
     return ' '.join(BeautifulSoup(value or '', 'html.parser').get_text(' ').split())
 
 
-def _extract_markdown_body(source_path: Path) -> str:
+def _extract_markdown_body(source_path: Path, base_url: str) -> str:
     """Read raw Markdown body after Pelican key: value metadata header."""
     raw = source_path.read_text(encoding='utf-8')
     lines = raw.splitlines()
@@ -26,7 +26,14 @@ def _extract_markdown_body(source_path: Path) -> str:
         idx += 1
     while idx < len(lines) and not lines[idx].strip():
         idx += 1
-    return '\n'.join(lines[idx:]).strip()
+    body = '\n'.join(lines[idx:]).strip()
+    # Mirror readers may resolve relative references outside the blog.
+    body = re.sub(r'\]\((?:\{static\})?/(?!/)', f']({base_url}/', body)
+    return re.sub(
+        r'(?m)^\{%[ \t]*youtube[ \t]+([\w-]+)(?:[ \t]+\d+%?){0,2}[ \t]*%\}$',
+        r'[Watch on YouTube](https://www.youtube.com/watch?v=\1)',
+        body,
+    )
 
 
 def _article_md_dest(output_path: Path, article_url: str) -> Path:
@@ -82,7 +89,7 @@ def emit_outputs(pelican_obj) -> None:
         tags = ', '.join(t.name for t in (getattr(article, 'tags', None) or []))
         canonical = f"{base_url}/{article.url.lstrip('/')}"
         summary = _strip_html(getattr(article, 'summary', ''))
-        body = _extract_markdown_body(source_path)
+        body = _extract_markdown_body(source_path, base_url)
 
         header_lines = [
             f'# {article.title}',

@@ -4,7 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark light">
 <link rel="stylesheet" href="{{ SITEURL }}/{{ MAIN_CSS_URL|default('theme/css/main.css') }}">
-<link rel="alternate" type="application/atom+xml" href="{{ SITEURL }}/index.xml" title="{{ SITENAME }} Atom Feed">
+{% if FEED_ALL_ATOM %}
+<link rel="alternate" type="application/atom+xml" href="{{ SITEURL }}/{{ FEED_ALL_ATOM }}" title="{{ SITENAME }} Atom Feed">
+{% endif %}
 <link rel="icon" href="{{ SITEURL }}/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="16x16" href="{{ SITEURL }}/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="192x192" href="{{ SITEURL }}/android-chrome-192x192.png">

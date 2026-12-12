@@ -4,6 +4,8 @@
   {% for name, link in SOCIAL %}
   <a href="{{ link }}" class="social-bracket">[{{ name|lower }}]</a>
   {% endfor %}
-  <a href="{{ SITEURL }}/index.xml" class="social-bracket">[rss]</a>
+  {% if FEED_ALL_ATOM %}
+  <a href="{{ SITEURL }}/{{ FEED_ALL_ATOM }}" class="social-bracket">[rss]</a>
+  {% endif %}
 </div>
 {% endif %}

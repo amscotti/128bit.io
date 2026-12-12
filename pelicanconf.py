@@ -6,6 +6,7 @@ from datetime import datetime
 AUTHOR = 'Anthony Scotti'
 SITENAME = '128bit.io'
 SITEURL = ''
+PUBLIC_URL = SITEURL
 
 PATH = 'content'
 TIMEZONE = 'America/New_York'
@@ -14,6 +15,8 @@ IGNORE_FILES = ['.#*', '.DS_Store']
 
 # Feed generation (disabled in local dev; enabled in publishconf.py)
 FEED_ALL_ATOM = None
+SEARCH_ENABLED = False
+PREVIEW_DRAFTS = True
 FEED_MAX_ITEMS = 20
 CATEGORY_FEED_ATOM = None
 TRANSLATION_FEED_ATOM = None
@@ -67,6 +70,7 @@ PLUGINS = [
     'pelican.plugins.neighbors',
     'pelican.plugins.related_posts',
     'pelican.plugins.sitemap',
+    'publication',
     'youtube_embed',
     'media_and_og',
     'toc_extract',
@@ -86,8 +90,9 @@ SITEMAP = {
         'indexes': 'weekly',
         'pages': 'monthly',
     },
-    'exclude': ['404.html', 'page/'],
+    'exclude': [r'^404\.html$', r'^posts/page/'],
 }
+MIN_INDEXED_TAG_POSTS = 2
 RELATED_POSTS_MAX = 3
 
 # Theme
@@ -147,6 +152,8 @@ EXTRA_PATH_METADATA = {
     'extra/safari-pinned-tab.svg': {'path': 'safari-pinned-tab.svg'},
     'extra/robots.txt': {'path': 'robots.txt'},
     'extra/feed.xsl': {'path': 'feed.xsl'},
+    'extra/feed.css': {'path': 'feed.css'},
+    'extra/_redirects': {'path': '_redirects'},
 }
 
 # Don't copy source files
