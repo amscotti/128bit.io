@@ -66,8 +66,12 @@
      2. Desktop TOC Auto-Open
      ------------------------------------------------------------------------ */
   const tocPanel = document.querySelector('.toc-panel');
-  if (tocPanel && window.matchMedia('(min-width: 1180px)').matches) {
-    tocPanel.open = true;
+  if (tocPanel) {
+    const wideLayout = window.matchMedia('(min-width: 1180px)');
+    tocPanel.open = wideLayout.matches;
+    wideLayout.addEventListener('change', (event) => {
+      tocPanel.open = event.matches;
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -144,32 +148,20 @@
      4. Terminal Search Modal (Pagefind)
      ------------------------------------------------------------------------ */
   const dialog = document.getElementById('search-dialog');
+  if (!dialog) return;
+
   const openBtn = document.querySelector('[data-search-open]');
   const closeBtn = document.querySelector('[data-search-close]');
   const input = document.getElementById('search-input');
   const statusEl = document.getElementById('search-status');
   const resultsEl = document.getElementById('search-results');
 
-  let pagefind = null;
-  let pagefindFailed = false;
+  let pagefindPromise;
   let debounceTimer = null;
 
-  async function ensurePagefind() {
-    if (pagefind || pagefindFailed) return pagefind;
-    try {
-      const mod = await import('/pagefind/pagefind.js');
-      if (mod && typeof mod.init === 'function') {
-        await mod.init();
-      }
-      pagefind = mod;
-      return pagefind;
-    } catch {
-      pagefindFailed = true;
-      if (statusEl) {
-        statusEl.textContent = 'Search index unavailable (run Pagefind after build to enable search).';
-      }
-      return null;
-    }
+  function ensurePagefind() {
+    pagefindPromise ??= import('/pagefind/pagefind.js');
+    return pagefindPromise;
   }
 
   function renderSafeExcerpt(target, excerpt) {
@@ -206,12 +198,19 @@
       return;
     }
 
-    const pf = await ensurePagefind();
-    if (!pf) return;
-
     statusEl.textContent = 'Searching...';
-    const search = await pf.search(trimmed);
-    const items = await Promise.all(search.results.slice(0, 12).map((r) => r.data()));
+    let search, items;
+    try {
+      const pf = await ensurePagefind();
+      search = await pf.search(trimmed);
+      items = await Promise.all(search.results.slice(0, 12).map((r) => r.data()));
+    } catch {
+      pagefindPromise = null;
+      if (input.value.trim() === trimmed) {
+        statusEl.textContent = 'Search is unavailable. Try again or browse posts/.';
+      }
+      return;
+    }
 
     if (input && input.value.trim() !== trimmed) return;
 
@@ -246,10 +245,9 @@
   }
 
   function openSearch() {
-    if (!dialog || typeof dialog.showModal !== 'function') return;
+    if (typeof dialog.showModal !== 'function') return;
     if (!dialog.open) {
       dialog.showModal();
-      ensurePagefind();
     }
     if (input) {
       input.focus();
@@ -261,17 +259,21 @@
     openBtn.addEventListener('click', openSearch);
   }
 
-  if (closeBtn && dialog) {
+  if (closeBtn) {
     closeBtn.addEventListener('click', () => dialog.close());
   }
 
-  if (dialog) {
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) dialog.close();
-    });
-  }
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
 
   if (input) {
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !event.isComposing) {
+        event.preventDefault();
+        dialog.close();
+      }
+    });
     input.addEventListener('input', () => {
       clearTimeout(debounceTimer);
       debounceTimer = window.setTimeout(() => runSearch(input.value), 160);

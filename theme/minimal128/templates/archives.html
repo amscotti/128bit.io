@@ -5,7 +5,7 @@
 {% block og_title %}Posts :: {{ SITENAME }}{% endblock %}
 {% block og_description %}All technical posts and notes published on {{ SITENAME }} by {{ AUTHOR }}.{% endblock %}
 {% block canonical %}{% if articles_page and articles_page.number > 1 %}/posts/page/{{ articles_page.number }}/{% else %}/posts/{% endif %}{% endblock %}
-{% block og_url %}{{ SITEURL }}{% if articles_page and articles_page.number > 1 %}/posts/page/{{ articles_page.number }}/{% else %}/posts/{% endif %}{% endblock %}
+{% block og_url %}{{ PUBLIC_URL }}{% if articles_page and articles_page.number > 1 %}/posts/page/{{ articles_page.number }}/{% else %}/posts/{% endif %}{% endblock %}
 
 {% block header %}
 {% set header_path = "~/posts" %}

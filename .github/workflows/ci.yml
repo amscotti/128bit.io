@@ -42,20 +42,23 @@ jobs:
       - name: Check theme JavaScript syntax
         run: node --check theme/minimal128/static/js/terminal.js
 
+      - name: Verify draft previews and published articles
+        run: uv run python scripts/test_publication.py
+
       - name: Build production site
         env:
           CONTEXT: production
         run: uv run pelican content -s publishconf.py
 
       - name: Build search index
-        run: npx --yes pagefind --site output
+        run: npx --yes pagefind@1.6.0 --site output
 
       - name: Sanity check build outputs
         run: |
-          for f in output/index.html output/index.xml output/sitemap.xml output/llms.txt output/og/default.png output/404.html output/pagefind/pagefind.js; do
+          for f in output/index.html output/index.xml output/feed.css output/_redirects output/sitemap.xml output/llms.txt output/og/default.png output/404.html output/pagefind/pagefind.js; do
             test -s "$f" || { echo "Missing or empty build artifact: $f"; exit 1; }
           done
-          if grep -rn --include="*.html" "{% youtube" output/posts/; then
+          if grep -rn --include="*.html" "{% youtube" output/; then
             echo "Found unexpanded youtube tag in built output!"
             exit 1
           fi

@@ -1,6 +1,6 @@
 [build]
   publish = "output"
-  command = "pip install uv==0.13.10 && uv run --locked pelican content -s publishconf.py && npx --yes pagefind --site output"
+  command = "pip install uv==0.13.10 && uv run --locked pelican content -s publishconf.py && npx --yes pagefind@1.6.0 --site output"
 
 [build.environment]
   PYTHON_VERSION = "3.14"

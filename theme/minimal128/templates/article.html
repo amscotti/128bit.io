@@ -1,24 +1,27 @@
 {% extends "base.html" %}
 
-{% block title %}{{ article.title }} :: {{ SITENAME }}{% endblock %}
-{% block description %}{{ article.summary|striptags|truncate(160) }}{% endblock %}
+{% block title %}{{ article.title|e }} :: {{ SITENAME }}{% endblock %}
+{% block description %}{{ article.summary|striptags|truncate(160)|e }}{% endblock %}
 
 {% set clean_article_url = article.url|replace('index.html', '') %}
-{% block og_title %}{{ article.title }}{% endblock %}
-{% block og_description %}{{ article.summary|striptags|truncate(160) }}{% endblock %}
-{% block og_url %}{{ SITEURL }}/{{ clean_article_url }}{% endblock %}
+{% block og_title %}{{ article.title|e }}{% endblock %}
+{% block og_description %}{{ article.summary|striptags|truncate(160)|e }}{% endblock %}
+{% block og_url %}{{ PUBLIC_URL }}/{{ clean_article_url }}{% endblock %}
 {% block og_type %}article{% endblock %}
-{% block og_image %}{% if article.image %}{{ SITEURL }}{{ article.image }}{% else %}{{ SITEURL }}/og/{{ article.slug }}.png{% endif %}{% endblock %}
+{% block og_image %}{% if article.status != 'published' %}{{ super() }}{% elif article.image %}{{ PUBLIC_URL }}{{ article.image }}{% else %}{{ PUBLIC_URL }}/og/{{ article.slug }}.png{% endif %}{% endblock %}
 
 {% block meta %}
 {{ super() }}
+{% if article.status != 'published' %}
+<meta name="robots" content="noindex">
+{% endif %}
 <meta property="article:published_time" content="{{ article.date.isoformat() }}">
 {% if article.modified %}
 <meta property="article:modified_time" content="{{ article.modified.isoformat() }}">
 {% endif %}
 {% if article.tags %}
 {% for tag in article.tags %}
-<meta property="article:tag" content="{{ tag }}">
+<meta property="article:tag" content="{{ tag|e }}">
 {% endfor %}
 {% endif %}
 {% endblock %}
@@ -30,7 +33,6 @@
 {% endblock %}
 
 {% block jsonld %}
-{% set og_img %}{% if article.image %}{{ SITEURL }}{{ article.image }}{% else %}{{ SITEURL }}/og/{{ article.slug }}.png{% endif %}{% endset %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -42,12 +44,12 @@
   "author": {
     "@type": "Person",
     "name": {{ AUTHOR|tojson }},
-    "url": {{ (SITEURL ~ '/')|tojson }}
+    "url": {{ (PUBLIC_URL ~ '/')|tojson }}
   },
-  "image": {{ og_img|tojson }},
+  "image": {{ self.og_image()|tojson }},
   "mainEntityOfPage": {
     "@type": "WebPage",
-    "@id": {{ (SITEURL ~ '/' ~ clean_article_url)|tojson }}
+    "@id": {{ (PUBLIC_URL ~ '/' ~ clean_article_url)|tojson }}
   }{% if article.tags %},
   "keywords": [{% for tag in article.tags %}{{ (tag|string)|tojson }}{% if not loop.last %}, {% endif %}{% endfor %}]{% endif %}
 }
@@ -61,7 +63,7 @@
 {% endblock %}
 
 {% block content %}
-<article class="terminal-post" data-pagefind-body>
+<article class="terminal-post"{% if article.status == 'published' %} data-pagefind-body{% else %} data-pagefind-ignore{% endif %}>
   {% include "includes/article-meta.html" %}
 
   <div class="article-layout">

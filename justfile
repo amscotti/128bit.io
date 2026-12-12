@@ -11,23 +11,26 @@ dev:
 build:
     uv run pelican content -s pelicanconf.py
 
-# Build production site
+# Build production site and search index
 prod:
     CONTEXT=production uv run pelican content -s publishconf.py
+    npx --yes pagefind@1.6.0 --site output
 
-# Build production site and generate Pagefind search index
+# Rebuild the searchable site
 search: prod
-    npx --yes pagefind --site output
 
 # Run linters and production build checks
 check:
     uv run ruff check pelicanconf.py publishconf.py plugins scripts
     uv run djlint --lint theme/minimal128/templates/
-    CONTEXT=production uv run pelican content -s publishconf.py
+    node --check theme/minimal128/static/js/terminal.js
+    uv run python scripts/test_publication.py
+    just prod
 
 # Scaffold a new blog post (e.g. just new "My Post Title" --tags "Python, Systems")
+[positional-arguments]
 new title *args:
-    uv run python scripts/new_post.py "{{title}}" {{args}}
+    uv run python scripts/new_post.py "$@"
 
 # Build Docker image locally
 docker:

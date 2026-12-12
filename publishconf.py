@@ -13,13 +13,15 @@ NETLIFY_CONTEXT = os.environ.get('CONTEXT')
 if NETLIFY_CONTEXT in ('deploy-preview', 'branch-deploy'):
     SITEURL = os.environ.get('DEPLOY_PRIME_URL', '').rstrip('/')
     RELATIVE_URLS = False
-elif os.environ.get('RELATIVE_URLS') == '1':
-    SITEURL = ''
-    RELATIVE_URLS = True
 else:
     # Production Netlify, Docker, or local production builds
     SITEURL = os.environ.get('SITEURL', 'https://128bit.io').rstrip('/')
-    RELATIVE_URLS = False
+    RELATIVE_URLS = os.environ.get('RELATIVE_URLS') == '1'
+
+# Pelican replaces SITEURL per page in relative mode. Metadata stays absolute.
+PUBLIC_URL = SITEURL
+PREVIEW_DRAFTS = False
+SEARCH_ENABLED = True
 
 # Enable feeds for production
 FEED_ALL_ATOM = 'index.xml'
