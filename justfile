@@ -25,7 +25,9 @@ check:
     uv run djlint --lint theme/minimal128/templates/
     node --check theme/minimal128/static/js/terminal.js
     uv run python scripts/test_publication.py
+    uv run python scripts/check_links.py --self-test
     just prod
+    uv run python scripts/check_links.py
 
 # Scaffold a new blog post (e.g. just new "My Post Title" --tags "Python, Systems")
 [positional-arguments]
