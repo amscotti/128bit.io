@@ -38,7 +38,7 @@ jobs:
         if: steps.changes.outputs.review == 'true' && github.actor != 'dependabot[bot]'
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: '26'
 
       - name: Install OpenCode
         if: steps.changes.outputs.review == 'true' && github.actor != 'dependabot[bot]'
