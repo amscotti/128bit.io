@@ -1,5 +1,11 @@
 <footer class="footer">
   <div class="footer-content">
-    <p>&copy; 2026 {{ AUTHOR }}</p>
+    <p>© {{ CURRENT_YEAR|default(2026) }} {{ AUTHOR }}</p>
+    <nav class="footer-links" aria-label="Site resources">
+      {% if FEED_ALL_ATOM %}
+      <a href="{{ SITEURL }}/{{ FEED_ALL_ATOM }}" class="footer-link">[rss]</a>
+      {% endif %}
+      <a href="{{ SITEURL }}/llms.txt" class="footer-link">[llms.txt]</a>
+    </nav>
   </div>
 </footer>

@@ -1,17 +1,17 @@
-Title: Setting Up GPG Signature Verification for Github
+Title: Setting Up GPG Signature Verification for GitHub
 Date: 2017-12-01 18:30
 Slug: setting-up-gpg-signature-verification-for-github
-Tags: Git, Github, GPG, Development
-Summary: Guide to adding GPG signature verification to Git commits. Discusses preventing impersonation since Github can't validate authorship, using Homebrew to install GPG, generating 4096-bit keys, creating verified signature example, and configuring Git to show verified commits with green checkmarks while protecting private keys.
+Tags: Git, GitHub, GPG, Development
+Summary: Guide to adding GPG signature verification to Git commits. Discusses preventing impersonation since GitHub can't validate authorship, using Homebrew to install GPG, generating 4096-bit keys, creating verified signature example, and configuring Git to show verified commits with green checkmarks while protecting private keys.
 
-[GPG stands for GNU Privacy Guard](https://en.wikipedia.org/wiki/GNU_Privacy_Guard), it’s a public-key cryptography that can be used to digitally sign items like commits in Git. GPG provides a lot more functionality, but let's go into why you would want to digitally sign your Git commits. Git does not have any way to validate the author of a commit. When setting up a Git client on your system you are able to use any email address you desire. Even Github has no way of knowing who made a commit, usernames are only used for permissions to the repositories and functionality on the web interface. If you are able to access a repository, you can change your local Git settings to make a commit as someone else. You can see this with a [commit](https://github.com/amoffat/masquerade/commit/9b0562595cc479ac8696110cb0a2d33f8f2b7d29) linked on [Hacker News](https://news.ycombinator.com/item?id=10005577) where it looks like [Linus Torvalds](https://en.wikipedia.org/wiki/Linus_Torvalds) made a commit into someone’s repository.
+[GPG stands for GNU Privacy Guard](https://en.wikipedia.org/wiki/GNU_Privacy_Guard), it’s a public-key cryptography that can be used to digitally sign items like commits in Git. GPG provides a lot more functionality, but let's go into why you would want to digitally sign your Git commits. Git does not have any way to validate the author of a commit. When setting up a Git client on your system you are able to use any email address you desire. Even GitHub has no way of knowing who made a commit, usernames are only used for permissions to the repositories and functionality on the web interface. If you are able to access a repository, you can change your local Git settings to make a commit as someone else. You can see this with a [commit](https://github.com/amoffat/masquerade/commit/9b0562595cc479ac8696110cb0a2d33f8f2b7d29) linked on [Hacker News](https://news.ycombinator.com/item?id=10005577) where it looks like [Linus Torvalds](https://en.wikipedia.org/wiki/Linus_Torvalds) made a commit into someone’s repository.
 
-So, how do you prevent this? Github lets you setup GPG signature verification which will put a nice verified signature on your commits. This will show everybody that this commit in fact came from you. 
+So, how do you prevent this? GitHub lets you setup GPG signature verification which will put a nice verified signature on your commits. This will show everybody that this commit in fact came from you.
 
 ![Verified Commit](/images/setting-up-gpg-signature-verification-for-github/verified_commit.png)
 
 
-[Github has a great number of articles/posting about setting GPG signature verification](https://help.github.com/articles/signing-commits-with-gpg/), so to not just rehash the great work Github has done, I will provide the copy and paste cliff notes version to quickly get you setup using macOS Sierra.
+[GitHub has a great number of articles/posting about setting GPG signature verification](https://help.github.com/articles/signing-commits-with-gpg/), so to not just rehash the great work GitHub has done, I will provide the copy and paste cliff notes version to quickly get you setup using macOS Sierra.
 
 We are going to be using [Homebrew](https://brew.sh/) to install GPG. Homebrew is a really great tool that you should have installed if you're doing any substantial amount of work on macOS. Let's update Homebrew and install GPG,
 
@@ -74,13 +74,13 @@ In this case, the ID is `5E81E8DCF8D916C64E2CAE76547B63AD1A566575`. Now to expor
 
      ~ gpg --armor --export 5E81E8DCF8D916C64E2CAE76547B63AD1A566575
 
-This will show you the public key block. It is safe to share and what you need to copy and paste into the Github web interface. If you want to quickly copy the output from the command line, there is a macOS utility called pbcopy. This will let you pipe an output of a command into your clipboard if you add `| pbcopy` you should have it copied and ready to be pasted into the text box on Github.
+This will show you the public key block. It is safe to share and what you need to copy and paste into the GitHub web interface. If you want to quickly copy the output from the command line, there is a macOS utility called pbcopy. This will let you pipe an output of a command into your clipboard if you add `| pbcopy` you should have it copied and ready to be pasted into the text box on GitHub.
 
 
-![Gitub GPG Keys](/images/setting-up-gpg-signature-verification-for-github/gitub_gpg_keys.png)
+![GitHub GPG Keys](/images/setting-up-gpg-signature-verification-for-github/gitub_gpg_keys.png)
 
 
-Click the “**New GPG key**” and paste the key into the text box and click “**Add GPG Key**”. As you see from the screenshot, you can have more than one GPG key setup on Github, similar to SSH keys.
+Click the “**New GPG key**” and paste the key into the text box and click “**Add GPG Key**”. As you see from the screenshot, you can have more than one GPG key setup on GitHub, similar to SSH keys.
 
 Now let’s make sure you use it when you make a commit! By default, Git will not use your new GPG key, you need to set it up. Using the same GPG key ID as before, in this case, `5E81E8DCF8D916C64E2CAE76547B63AD1A566575`, you can use these two commands to ensure that every commit you make gets signed with your GPG key.
 
@@ -96,9 +96,9 @@ One last thing you need to do to get everything working, you need to export a GP
 
 If you forget this step you will get errors from a Git commit, for example `error: gpg failed to sign the data`
 
-So, in about 8 commands you can start signing your commits and letting people know that they are in fact from you by letting Github show they are verified. Not too bad, and yes it’s maybe annoying to enter your passphrase to be able to commit, but I think for the security that you get it's worth the additional effort.
+So, in about 8 commands you can start signing your commits and letting people know that they are in fact from you by letting GitHub show they are verified. Not too bad, and yes it’s maybe annoying to enter your passphrase to be able to commit, but I think for the security that you get it's worth the additional effort.
 
-Since you're already being all fancy and secure, [why not make sure you also have two-factor authentication set up on your Github account](https://help.github.com/articles/securing-your-account-with-two-factor-authentication-2fa/). It’s quick and easy and you should do it to ensure that all your code is safe and sound!
+Since you're already being all fancy and secure, [why not make sure you also have two-factor authentication set up on your GitHub account](https://help.github.com/articles/securing-your-account-with-two-factor-authentication-2fa/). It’s quick and easy and you should do it to ensure that all your code is safe and sound!
 
 
 ## Resources
