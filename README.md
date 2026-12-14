@@ -41,7 +41,7 @@ uv run pelican content -s publishconf.py
 npx --yes pagefind@1.6.0 --site output
 ```
 
-Check that built pages do not contain broken internal links or missing local images. The checker reads `output/` and does not request external URLs:
+Check that built pages do not contain broken internal links or missing local images, stylesheets, or scripts. The checker reads `output/` (including `feed.xsl`) and does not request external URLs:
 
 ```bash
 CONTEXT=production uv run pelican content -s publishconf.py
