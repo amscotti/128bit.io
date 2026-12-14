@@ -41,14 +41,21 @@ uv run pelican content -s publishconf.py
 npx --yes pagefind@1.6.0 --site output
 ```
 
+Check that built pages do not contain broken internal links or missing local images, stylesheets, or scripts. The checker reads `output/` (including `feed.xsl`) and does not request external URLs:
+
+```bash
+CONTEXT=production uv run pelican content -s publishconf.py
+uv run python scripts/check_links.py
+```
+
 For a local production preview, set `RELATIVE_URLS=1` and
 `SITEURL=http://127.0.0.1:8000` on the Pelican command, then run
 `uv run python -m http.server 8000 --bind 127.0.0.1 --directory output`.
 
 With [just](https://just.systems/) installed, use `just dev`, `just build`,
 `just new "My Post" --draft`, `just prod` (also `just search`), or `just check`.
-The last command runs the linters, JavaScript syntax check, publication test
-and full production build. Run the test alone with `uv run python scripts/test_publication.py`.
+The last command runs the linters, JavaScript syntax check, publication test,
+link check, and full production build. Run the test alone with `uv run python scripts/test_publication.py`.
 
 ## Docker
 
