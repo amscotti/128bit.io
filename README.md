@@ -7,7 +7,7 @@ Source code for [https://128bit.io](https://128bit.io).
 - **Static Site Generator:** [Pelican](https://getpelican.com/) (Python 3.14)
 - **Dependency Management:** [uv](https://github.com/astral-sh/uv)
 - **Theme:** Custom "minimal128" terminal aesthetic
-- **Search:** Pagefind (Node.js 24 and npm for production builds)
+- **Search:** Pagefind (Node.js 26 and npm for production builds)
 - **Deployment:** Netlify or Docker/Apache
 
 ## Local Development
