@@ -28,7 +28,7 @@ COPY content/ ./content/
 ARG SITEURL=https://128bit.io
 RUN RELATIVE_URLS=1 SITEURL="$SITEURL" .venv/bin/pelican content -s publishconf.py
 
-FROM docker.io/library/node:24-bookworm-slim AS search
+FROM docker.io/library/node:25-bookworm-slim AS search
 WORKDIR /site
 COPY --from=builder /site/output ./output
 RUN npx --yes pagefind@1.6.0 --site output && test -s output/pagefind/pagefind.js
