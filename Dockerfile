@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM docker.io/library/python:3.14-alpine3.24 AS builder
+FROM docker.io/library/python:3.15-alpine3.24 AS builder
 
 # Monospace font for Pillow OG image rendering
 RUN apk add --no-cache font-dejavu
